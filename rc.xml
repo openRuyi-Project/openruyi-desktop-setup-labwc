@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <gap>6</gap>
+  </core>
+
+  <theme>
+    <name>Adwaita-dark</name>
+  </theme>
+
+  <keyboard>
+    <repeatRate>25</repeatRate>
+    <repeatDelay>600</repeatDelay>
+  </keyboard>
+
+  <mouse>
+    <doubleClickTime>500</doubleClickTime>
+  </mouse>
+</labwc_config>

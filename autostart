@@ -1,0 +1,33 @@
+#!/bin/sh
+# openRuyi labwc default autostart
+
+# Set wallpaper if swaybg exists
+if command -v swaybg >/dev/null 2>&1; then
+  swaybg -i /usr/share/openruyi-desktop-setup-labwc/labwc/openruyi.png -m fill &
+fi
+
+# Start waybar
+if command -v waybar >/dev/null 2>&1; then
+  (
+    i=0
+    while [ "$i" -lt 3 ]; do
+      sleep 1
+      waybar && exit 0
+      i=$((i + 1))
+      sleep 2
+    done
+  ) &
+fi
+
+# Start sfwbar
+if command -v sfwbar >/dev/null 2>&1; then
+  (
+    i=0
+    while [ "$i" -lt 3 ]; do
+      sleep 1
+      sfwbar && exit 0
+      i=$((i + 1))
+      sleep 2
+    done
+  ) &
+fi
