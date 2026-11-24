@@ -1,0 +1,8 @@
+#!/bin/sh
+# openRuyi labwc default shutdown
+
+# Tear down graphical-session.target (and labwc-session.target, which is
+# BindsTo= it), stopping waybar, xdg-desktop-portal and other units that are
+# PartOf=graphical-session.target before the Wayland socket goes away.
+# If labwc crashes this does not run; autostart cleans up on the next login.
+systemctl --user stop graphical-session.target >/dev/null 2>&1

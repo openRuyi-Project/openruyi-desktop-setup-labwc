@@ -1,6 +1,28 @@
 #!/bin/sh
 # openRuyi labwc default autostart
 
+# labwc has already imported WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP etc. into
+# the systemd/D-Bus activation environment before running this script.
+#
+# Bring up graphical-session.target through labwc-session.target (shipped by
+# labwc). Units bound to graphical-session.target, e.g. xdg-desktop-portal
+# (>= 1.21 has Requisite=graphical-session.target) and waybar.service, cannot
+# start without it.
+session_target=0
+if command -v systemctl >/dev/null 2>&1; then
+  # A previous labwc that crashed never ran the shutdown script, so its
+  # session units may still be running against a dead Wayland socket. Only
+  # clean up when the stale session was ours (labwc-session.target active),
+  # so a concurrently running session of another desktop is left alone.
+  if systemctl --user --quiet is-active labwc-session.target; then
+    systemctl --user stop graphical-session.target >/dev/null 2>&1
+  fi
+  systemctl --user reset-failed waybar.service >/dev/null 2>&1
+  if systemctl --user start labwc-session.target >/dev/null 2>&1; then
+    session_target=1
+  fi
+fi
+
 # Set wallpaper if swaybg exists
 if command -v swaybg >/dev/null 2>&1; then
   swaybg -i /usr/share/openruyi-desktop-setup-labwc/labwc/openruyi.png -m fill &
@@ -8,15 +30,21 @@ fi
 
 # Start waybar
 if command -v waybar >/dev/null 2>&1; then
-  (
-    i=0
-    while [ "$i" -lt 3 ]; do
-      sleep 1
-      waybar && exit 0
-      i=$((i + 1))
-      sleep 2
-    done
-  ) &
+  if [ "$session_target" = 1 ]; then
+    # waybar.service is PartOf graphical-session.target; starting it is a
+    # no-op if the target already pulled it in, so there is exactly one bar.
+    systemctl --user --no-block start waybar.service
+  else
+    (
+      i=0
+      while [ "$i" -lt 3 ]; do
+        sleep 1
+        waybar && exit 0
+        i=$((i + 1))
+        sleep 2
+      done
+    ) &
+  fi
 fi
 
 # Start sfwbar
