@@ -8,7 +8,7 @@
     </item>
     <item label="Launcher">
       <action name="Execute">
-        <command>wofi --show drun</command>
+        <command>noctalia msg panel-open launcher</command>
       </action>
     </item>
     <separator/>
